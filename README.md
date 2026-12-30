@@ -59,6 +59,10 @@ Nobody can join until a code is set. For one code per class, paste them separate
 
 Pilot target: 100 completed swaps in 90 days. Read the score at `/api/stats`.
 
+## Concept page for a worldwide audience
+
+`/concept` explains the idea to visitors anywhere. It is hidden until you set `conceptPage: true` in `lib/rules.js`, which also adds a footer link. Its figures come from `/api/stats` and its country list from `lib/rules.js`. Showing it opens joining to nobody new.
+
 ## Country scope: India only
 
 `open: ['IN']` in `lib/rules.js` controls who can join and trade. The server enforces it. To open another country, add its code after a local lawyer has confirmed its rules. Opening any second country also makes cross-border swaps possible, including the RBI and DGFT document steps.

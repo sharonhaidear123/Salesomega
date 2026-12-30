@@ -193,6 +193,7 @@ document.addEventListener('click', async (e) => { const b = e.target.closest('[d
 let tip; const showTip = (e) => { const t = e.target.closest?.('[data-tip]'); if (!t) { tip?.remove(); tip = null; return; } if (!tip) { tip = document.createElement('div'); tip.id = 'tip'; document.body.append(tip); } tip.textContent = t.dataset.tip; const r = t.getBoundingClientRect(), x = e.clientX ?? r.left + 200, y = e.clientY ?? r.bottom; tip.style.left = Math.max(8, Math.min(x + 14, innerWidth - 230)) + 'px'; tip.style.top = Math.min(y + 14, innerHeight - 110) + 'px'; };
 document.addEventListener('pointermove', showTip); document.addEventListener('focusin', showTip);
 addEventListener('hashchange', () => draw());
+if (R.conceptPage && !globalThis.PREVIEW) { const a = document.createElement('a'); a.href = '/concept'; a.textContent = 'Concept'; document.querySelector('footer').append(a); }
 globalThis.SALESOMEGA = { refresh: async () => { me = (await api('GET', '/me')).me; draw(false); } };
 api('GET', '/me').then((r) => { me = r.me; }).catch(() => {}).then(() => draw());
 }

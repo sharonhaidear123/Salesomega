@@ -45,3 +45,9 @@ test('invites: second code works, joining closes without a code, member cap hold
     for (const c of ['', 'SHORT']) { process.env.INVITE_CODE = c; assert.match((await join('Nobody', c)).json.error, /closed/); }
   } finally { R.maxMembers = cap; if (code === undefined) delete process.env.INVITE_CODE; else process.env.INVITE_CODE = code; }
 });
+test('concept page: hidden until switched on, then strict and without ads', () => {
+  const was = R.conceptPage; try {
+    R.conceptPage = false; assert.equal(site({})['/concept'], undefined); assert.equal(site({})['/concept.js'], undefined);
+    R.conceptPage = true; const f = site({ ADSENSE_CLIENT: 'ca-pub-1234567890123456', ADSENSE_SLOT: '1234567890' }); assert(!f['/concept'].csp.includes('https:')); assert.equal(f['/concept'].type.slice(0, 9), 'text/html');
+  } finally { R.conceptPage = was; }
+});
