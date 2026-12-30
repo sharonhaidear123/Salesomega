@@ -1,0 +1,20 @@
+{
+  "name": "salesomega",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Two-party, money-free barter with legal and shipping checks for both countries",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "preview": "node scripts/preview.js",
+    "build": "node scripts/build.js",
+    "deploy": "node scripts/build.js && wrangler deploy",
+    "invite": "node scripts/invite.js"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0"
+  }
+}

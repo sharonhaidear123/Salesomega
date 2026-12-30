@@ -1,0 +1,9 @@
+{
+  "name": "salesomega",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": { "directory": "dist/site" },
+  "durable_objects": { "bindings": [{ "name": "EXCHANGE", "class_name": "Exchange" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Exchange"] }]
+}

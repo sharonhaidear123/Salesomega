@@ -1,0 +1,200 @@
+{
+ "retrieved": "2026-12-30",
+ "method": "Every base and forecast figure was checked against the linked ibef.org page on 30 December 2026.",
+ "excluded": {
+  "Automobiles": "IBEF pairs a US$ 74 bn base with a US$ 300 bn target for 2026; the horizon has passed and the two do not reconcile. Electric vehicles and auto components are included instead.",
+  "Tourism, steel, cement, power, oil and gas, telecom, renewables, railways, roads, ports, aviation, defence, banking, insurance and others": "No matching pair of base-year size and sector-wide forecast was picked out of their IBEF pages.",
+  "Textiles, second figure": "An IBEF presentation gives US$ 225 bn (2025) rising to US$ 350 bn (2030). The sector page, used here, gives US$ 157 bn (FY26) rising to US$ 250 bn (2033)."
+ },
+ "sectors": [
+  {
+   "name": "FMCG",
+   "base": 289.12,
+   "baseYear": 2025,
+   "target": 642.87,
+   "targetYear": 2030,
+   "ships": true,
+   "url": "https://www.ibef.org/industry/fmcg"
+  },
+  {
+   "name": "E-commerce",
+   "base": 125,
+   "baseYear": 2024,
+   "target": 345,
+   "targetYear": 2030,
+   "ships": true,
+   "url": "https://www.ibef.org/industry/ecommerce"
+  },
+  {
+   "name": "Consumer durables",
+   "base": 21.2,
+   "baseYear": 2024,
+   "target": 36.1,
+   "targetYear": 2029,
+   "ships": true,
+   "url": "https://www.ibef.org/industry/indian-consumer-market"
+  },
+  {
+   "name": "Consumer electronics",
+   "base": 89.48,
+   "baseYear": 2025,
+   "target": 158.4,
+   "targetYear": 2034,
+   "ships": true,
+   "url": "https://www.ibef.org/industry/indian-consumer-market"
+  },
+  {
+   "name": "Auto components",
+   "base": 80.2,
+   "baseYear": 2025,
+   "target": 200,
+   "targetYear": 2030,
+   "ships": true,
+   "url": "https://www.ibef.org/industry/autocomponents-india"
+  },
+  {
+   "name": "Gems and jewellery",
+   "base": 85,
+   "baseYear": 2026,
+   "target": 130,
+   "targetYear": 2030,
+   "ships": true,
+   "url": "https://www.ibef.org/industry/gems-jewellery-india"
+  },
+  {
+   "name": "Pharmaceuticals",
+   "base": 57.6,
+   "baseYear": 2025,
+   "target": 130,
+   "targetYear": 2030,
+   "ships": false,
+   "url": "https://www.ibef.org/industry/pharmaceutical-india"
+  },
+  {
+   "name": "Semiconductors",
+   "base": 52,
+   "baseYear": 2024,
+   "target": 103.4,
+   "targetYear": 2030,
+   "ships": true,
+   "url": "https://www.ibef.org/news/india-s-semiconductor-market-to-grow-at-13-reach-rs-8-95-134-crore-us-103-4-billion-by-2030-iesa"
+  },
+  {
+   "name": "IT and BPM",
+   "base": 315.4,
+   "baseYear": 2026,
+   "target": 500,
+   "targetYear": 2030,
+   "ships": false,
+   "url": "https://www.ibef.org/industry/information-technology-india"
+  },
+  {
+   "name": "Media and entertainment",
+   "base": 30.08,
+   "baseYear": 2025,
+   "target": 35.65,
+   "targetYear": 2028,
+   "ships": false,
+   "url": "https://www.ibef.org/industry/media-entertainment-india"
+  },
+  {
+   "name": "Textiles and apparel",
+   "base": 157,
+   "baseYear": 2026,
+   "target": 250,
+   "targetYear": 2033,
+   "ships": true,
+   "url": "https://www.ibef.org/industry/textiles"
+  },
+  {
+   "name": "Agriculture (GVA)",
+   "base": 592.77,
+   "baseYear": 2026,
+   "target": 1100,
+   "targetYear": 2035,
+   "ships": false,
+   "url": "https://www.ibef.org/industry/agriculture-presentation"
+  },
+  {
+   "name": "Real estate",
+   "base": 650,
+   "baseYear": 2025,
+   "target": 5800,
+   "targetYear": 2047,
+   "ships": false,
+   "url": "https://www.ibef.org/industry/real-estate-india"
+  },
+  {
+   "name": "Chemicals",
+   "base": 250,
+   "baseYear": 2024,
+   "target": 300,
+   "targetYear": 2028,
+   "ships": false,
+   "url": "https://www.ibef.org/industry/chemical-industry-india"
+  },
+  {
+   "name": "Education",
+   "base": 225,
+   "baseYear": 2025,
+   "target": 313,
+   "targetYear": 2030,
+   "ships": false,
+   "url": "https://www.ibef.org/industry/education-sector-india"
+  },
+  {
+   "name": "Medical devices",
+   "base": 15.2,
+   "baseYear": 2025,
+   "target": 50.1,
+   "targetYear": 2030,
+   "ships": false,
+   "url": "https://www.ibef.org/industry/medical-devices"
+  },
+  {
+   "name": "Paper and packaging",
+   "base": 12.9,
+   "baseYear": 2025,
+   "target": 21.68,
+   "targetYear": 2033,
+   "ships": true,
+   "url": "https://www.ibef.org/industry/paper-packaging"
+  },
+  {
+   "name": "Biotechnology",
+   "base": 195.3,
+   "baseYear": 2025,
+   "target": 300,
+   "targetYear": 2030,
+   "ships": false,
+   "url": "https://www.ibef.org/industry/biotechnology-india"
+  },
+  {
+   "name": "Hospitals",
+   "base": 122.3,
+   "baseYear": 2025,
+   "target": 202.5,
+   "targetYear": 2030,
+   "ships": false,
+   "url": "https://www.ibef.org/industry/healthcare-india"
+  },
+  {
+   "name": "Electric vehicles",
+   "base": 3.71,
+   "baseYear": 2025,
+   "target": 191.04,
+   "targetYear": 2034,
+   "ships": false,
+   "url": "https://www.ibef.org/industry/electric-vehicle"
+  },
+  {
+   "name": "AYUSH",
+   "base": 26.53,
+   "baseYear": 2026,
+   "target": 36.62,
+   "targetYear": 2031,
+   "ships": false,
+   "url": "https://www.ibef.org/industry/ayush"
+  }
+ ]
+}

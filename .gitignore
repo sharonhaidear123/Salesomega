@@ -1,0 +1,9 @@
+.env
+*.db
+*.db-*
+dist/
+node_modules/
+__pycache__/
+venv/
+.wrangler/
+.dev.vars
