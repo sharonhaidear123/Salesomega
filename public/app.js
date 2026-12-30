@@ -40,7 +40,8 @@ const HERO = `<svg viewBox="0 0 560 290" role="img" aria-label="Two parcels cros
 const ARROWS = `<svg viewBox="0 0 54 54" aria-hidden="true"><path d="M6 18h38l-9-9M48 36H10l9 9" stroke="${V}" stroke-width="5" fill="none"/></svg>`;
 
 /* views */
-const itemCard = (i, extra) => `<article class="item">${pic(i)}<h3>${esc(i.title)}</h3><p>${esc(i.description)}</p><p class="mute">${cname[i.condition]}, ${i.weightKg} kg. ${esc(i.owner.name)}, ${esc(C[i.owner.country].name)}</p><p><b>Wants:</b> ${esc(i.wants)}</p>${extra}</article>`;
+const record = (o) => (o.partners ? `Swapped with ${o.partners} ${o.partners === 1 ? 'member' : 'members'}` : 'New here, no swaps yet');
+const itemCard = (i, extra) => `<article class="item">${pic(i)}<h3>${esc(i.title)}</h3><p>${esc(i.description)}</p><p class="mute">${cname[i.condition]}, ${i.weightKg} kg. ${esc(i.owner.name)}, ${esc(C[i.owner.country].name)}<br>${record(i.owner)}</p><p><b>Wants:</b> ${esc(i.wants)}</p>${extra}</article>`;
 const V_ = {
   async market() {
     const all = await api('GET', '/items');
@@ -51,6 +52,12 @@ const V_ = {
     const m = matches(all); if (m.length) $('#match').innerHTML = `<h2>Likely matches for you</h2>${m.map(([mine, t, both]) => `<a class="row" href="#offer-${t.id}-${mine.id}"><span>Your <b>${esc(mine.title)}</b> for <b>${esc(t.title)}</b><br><small>${both ? 'You each want what the other has' : `${esc(t.owner.name)} wants: ${esc(t.wants)}`}</small></span><span class="tag">Offer</span></a>`).join('')}<h2 style="margin-top:36px">Everything on the market</h2>`;
     globalThis.showAd?.($('.ad'));
     $('#q').oninput = (e) => { state.q = e.target.value; draw(); }; $('#cat').onchange = (e) => { state.cat = e.target.value; draw(); }; draw();
+  },
+  async wanted() {
+    const [ws, all] = await Promise.all([api('GET', '/wants'), api('GET', '/items')]), stock = me ? all.filter((i) => i.owner.id === me.id && i.status === 'available') : [], left = (w) => Math.max(1, Math.ceil((w.until - Date.now()) / 864e5));
+    const row = (w) => { const own = me && w.owner.id === me.id, hit = !own && stock.find((i) => fits(w.need, i));
+      return `<div class="row"><span><b>${esc(w.need)}</b>${w.details ? `<br>${esc(w.details)}` : ''}<br><small>${own ? `Your request. Closes in ${left(w)} ${left(w) === 1 ? 'day' : 'days'}.${w.gives.length ? '' : ' Hidden until you list an item.'}` : `${esc(w.owner.name)} can give: ${w.gives.map((g) => esc(g.title)).join(', ')}. ${record(w.owner)}.`}${hit ? ` <b>You listed ${esc(hit.title)}.</b>` : ''}</small></span>${own ? `<button class="alt" data-act="closewant" data-id="${w.id}">Close</button>` : `<a class="btn" href="#offer-${w.gives[0].id}${hit ? '-' + hit.id : ''}">I have this</a>`}</div>`; };
+    app.innerHTML = `<div class="wrap"><h1>Wanted</h1><p>Say what you need and let people who have it come to you. Asking is free, and so is answering.</p><div class="cols"><section><h2>What people need</h2>${ws.map(row).join('') || '<p>No requests yet. Post the first one.</p>'}</section><section><h2>Post what you need</h2>${!me ? '<p>Members can post requests.</p><a class="btn" href="#join">Join or sign in</a>' : !stock.length ? '<p>List an item first, so people who have what you need can choose something in return.</p><a class="btn" href="#list">List an item</a>' : `<form data-form="want"><label>What do you need?<input id="w-n" name="need" required minlength="3" maxlength="80" placeholder="Scientific calculator"></label><br><label>Details (optional)<textarea id="w-d" name="details" maxlength="300"></textarea></label><br><label>Category<select id="w-c" name="category">${opts(cats)}</select></label><br><button>Post request</button><p class="mute" style="margin-top:10px">It stays up for 30 days. You can have 3 at a time.</p></form>`}</section></div></div>`;
   },
   async list() {
     app.innerHTML = `<div class="wrap"><h1>List an item</h1><p>There is no price field. Say what you have and what you would take for it.</p><form class="g" data-form="item">
@@ -84,7 +91,7 @@ const V_ = {
       if (t.shipped[s] && !(t.shipped[o] && !t.received[s])) act.push(`<p>${t.received[s] ? `You have their item. Waiting for ${esc(them.name)} to confirm yours.` : `Your parcel is on its way. Waiting for ${esc(them.name)} to ship.`}</p>`);
     }
     const at = { open: 0, agreed: t.shipped.a && t.shipped.b ? 2 : 1, complete: 3 }[t.status], steps = at === undefined ? '' : `<ol class="steps">${['Both accept', t.near ? 'Ship or meet' : 'Both ship', 'Both confirm receipt'].map((x, n) => `<li class="${n < at ? 'done' : n === at ? 'now' : ''}"${n === at ? ' aria-current="step"' : ''}>${x}</li>`).join('')}</ol>`;
-    app.innerHTML = `<div class="wrap"><p><a href="#trades">My trades</a></p><h1>You and ${esc(them.name)}</h1><p><span class="tag">${STATUS[t.status]}</span></p>${steps}
+    app.innerHTML = `<div class="wrap"><p><a href="#trades">My trades</a></p><h1>You and ${esc(them.name)}</h1><p><span class="tag">${STATUS[t.status]}</span> <span class="mute">${esc(them.name)}: ${record(them).toLowerCase()}</span></p>${steps}
     <section class="swap">${block('You send', g)}${ARROWS}${block(`${esc(them.name)} sends`, w)}</section>
     <div class="cols"><div>
       <section><h2>Shipping</h2>${t.near ? `<div class="note"><p>You are both in ${esc(you.city)}. Meet in person and shipping costs nothing.</p></div>` : ''}<div id="ship"><p>Asking carriers for a quote.</p></div></section>
@@ -134,12 +141,15 @@ const V_ = {
     <h2 style="margin-top:40px">Never allowed</h2><p>${R.prohibited.map((x) => esc(x[0])).join('; ')}.</p><p class="mute">Rules reviewed ${esc(R.reviewed)}${HOME ? '' : `; cross-border trades pause automatically after ${R.maxAgeDays} days without a new review`}. Rules citing a source: ${all}. The rest, including the contract law and the banned list, were drafted from general legal knowledge. A lawyer ${HOME ? 'in ' + esc(HOME) : 'in each country'} should confirm all of them before launch.</p></div>`;
   },
 };
+// Does a wish mention this item or its category?
+const stop = new Set('and the for with any good two one set all from size full new old used item items'.split(' '));
+const words = (s) => new Set((s.toLowerCase().match(/[a-z]{3,}/g) || []).filter((w) => !stop.has(w)).map((w) => w.replace(/(es|s)$/, '')));
+const fits = (wish, i) => { const W = words(wish); return [...words(i.title + ' ' + R.categories[i.category].name)].some((w) => W.has(w)); };
 // Pairs one of my items with someone else's when the wish lists overlap. Two-way matches come first.
 function matches(all) {
-  if (!me) return []; const stop = new Set('and the for with any good two one set all from size full new old used item items'.split(' '));
-  const words = (s) => new Set((s.toLowerCase().match(/[a-z]{3,}/g) || []).filter((w) => !stop.has(w)).map((w) => w.replace(/(es|s)$/, ''))), hit = (wish, i) => { const W = words(wish); return [...words(i.title + ' ' + R.categories[i.category].name)].some((w) => W.has(w)); };
+  if (!me) return [];
   const live = all.filter((i) => i.status === 'available'), out = [];
-  for (const m of live.filter((i) => i.owner.id === me.id)) for (const t of live) if (t.owner.id !== me.id && hit(t.wants, m)) out.push([m, t, hit(m.wants, t)]);
+  for (const m of live.filter((i) => i.owner.id === me.id)) for (const t of live) if (t.owner.id !== me.id && fits(t.wants, m)) out.push([m, t, fits(m.wants, t)]);
   return out.sort((a, b) => b[2] - a[2]).slice(0, 3);
 }
 function pickForm(kind, id, mine, theirs, g, w) {
@@ -169,6 +179,7 @@ async function shrink(file) { const b = await createImageBitmap(file), k = Math.
 const go = (h) => (location.hash === h ? draw() : (location.hash = h));
 const F = {
   async item(f, d) { const b = Object.fromEntries(d); delete b.photo; const p = f.photo.files[0]; if (p) b.photo = await shrink(p); await api('POST', '/items', b); toast('Listed.'); go('#market'); },
+  async want(f, d) { await api('POST', '/wants', Object.fromEntries(d)); toast('Posted. People who have it can now offer you a swap.'); draw(false); },
   async offer(f, d) { const t = await api('POST', '/trades', { give: d.getAll('give'), want: d.getAll('want') }); go('#trade-' + t.id); },
   async change(f, d) { await api('POST', `/trades/${f.dataset.id}/revise`, { give: d.getAll('give'), want: d.getAll('want') }); toast('Changed. Both of you must accept again.'); draw(); },
   async accept(f, d) { const docs = {}; for (const [k, v] of d) if (k.startsWith('doc-')) docs[k.slice(4)] = v; const t = await api('POST', `/trades/${f.dataset.id}/accept`, { acks: d.getAll('ack'), docs }); toast(t.status === 'agreed' ? 'Agreed. You can both ship now.' : 'Accepted. Now it is their turn.'); draw(); },
@@ -179,6 +190,7 @@ const F = {
   async login(f, d) { me = (await api('POST', '/login', Object.fromEntries(d))).me; go('#market'); },
 };
 const A = {
+  async closewant(id) { await api('POST', `/wants/${id}/close`, {}); toast('Request closed.'); draw(false); },
   async withdraw(id) { await api('POST', `/items/${id}/withdraw`, {}); toast('Withdrawn.'); draw(false); },
   async received(id) { await api('POST', `/trades/${id}/received`, {}); draw(); },
   async meet(id) { await api('POST', `/trades/${id}/ship`, { meet: true }); toast('Agree a time and a public place in Messages.'); draw(); },

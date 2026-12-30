@@ -119,3 +119,18 @@ test('pilot city: decided by PIN code, name made uniform; scorecard counts swaps
   const t = between(eng, m.asha, m.dev); sign(eng, m.asha, t.id); sign(eng, m.dev, t.id); for (const x of [m.asha, m.dev]) eng.ship(x, t.id, { carrier: 'India Post', tracking: 'EX12345' });
   assert.equal(eng.stats().swapsCompleted, 0); eng.received(m.asha, t.id); eng.received(m.dev, t.id); assert.equal(eng.stats().swapsCompletedLast90Days, 1);
 });
+test('wanted board: free of money, limited, answered by an ordinary two-member offer', () => {
+  let at = T0; const { eng, m } = mk(() => at), w = { need: 'Scientific calculator', details: '', category: 'electronics' };
+  assert.throws(() => eng.addWant(m.asha, { ...w, budget: 500 }), /never money/); assert.throws(() => eng.addWant(m.asha, { ...w, details: 'can pay Rs 500' }), /barter only/); assert.throws(() => eng.addWant(m.asha, { ...w, need: 'Old pistol' }), /weapons/);
+  const x = eng.addWant(m.asha, w); eng.addWant(m.asha, w); eng.addWant(m.asha, w); assert.throws(() => eng.addWant(m.asha, w), /3 open/);
+  assert.throws(() => eng.closeWant(m.dev, x.id), status(404)); assert(!JSON.stringify(eng.wants()).includes('example.com') && !JSON.stringify(eng.wants()).includes('valueInr'));
+  const mine = eng.items().find((i) => i.owner.id === m.dev.id), seen = eng.wants(m.dev).find((v) => v.id === x.id), t = eng.propose(m.dev, { give: [mine.id], want: [seen.gives[0].id] }); assert.deepEqual([t.a, t.b], [m.dev.id, m.asha.id]);
+  eng.closeWant(m.asha, x.id); assert.equal(eng.wants().filter((v) => v.owner.id === m.asha.id).length, 2); at += 31 * 864e5; assert.equal(eng.wants().filter((v) => v.owner.id === m.asha.id).length, 0); eng.addWant(m.asha, w);
+  for (const i of eng.items(m.asha).filter((i) => i.owner.id === m.asha.id)) eng.withdraw(m.asha, i.id); assert.equal(eng.wants().filter((v) => v.owner.id === m.asha.id).length, 0); assert.throws(() => eng.addWant(m.asha, w), /List an item first/);
+});
+test('track record counts different partners from completed swaps only', () => {
+  const { eng, m } = mk(() => T0), rec = (x) => { const t = between(eng, m.asha, m.dev); return (t.a === x.id ? t.A : t.B).partners; }, base = { description: 'A solid brass lamp', category: 'home', condition: 'used', weightKg: 1, l: 10, w: 10, h: 10, valueInr: 20, wants: 'Books' };
+  for (let n = 1; n <= 2; n++) { const g = eng.addItem(m.asha, { ...base, title: 'Lamp ' + n }), w = eng.addItem(m.dev, { ...base, title: 'Vase ' + n }), t = eng.propose(m.asha, { give: [g.id], want: [w.id] }); if (n === 1) assert.equal(rec(m.asha), 0);
+    sign(eng, m.asha, t.id); sign(eng, m.dev, t.id); for (const x of [m.asha, m.dev]) eng.ship(x, t.id, { carrier: 'India Post', tracking: 'EX12345' }); eng.received(m.asha, t.id); eng.received(m.dev, t.id); }
+  assert.equal(rec(m.asha), 1); assert.equal(rec(m.dev), 1); assert.throws(() => eng.member({ partners: ['x'] }), /not accepted/);
+});

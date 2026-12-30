@@ -25,6 +25,7 @@ test('HTTP: join, sessions, CSRF, privacy, database two-party check', async () =
   const got = await fetch(base + '/api/photo/' + ph.id); assert.equal(got.headers.get('content-type'), 'image/jpeg'); assert.equal(await got.text(), 'fake-jpeg-bytes');
   await call('POST', `/api/items/${ph.id}/withdraw`, {}, a.c); assert.equal((await fetch(base + '/api/photo/' + ph.id)).status, 404);
   for (const p of ['/', '/app', '/how-it-works', '/privacy', '/terms']) { const r = await fetch(base + p); assert.equal(r.status, 200, p); assert.match(r.headers.get('content-security-policy'), /object-src 'none'/, p); }
+  assert.equal((await call('POST', '/api/wants', { need: 'Books', details: '', category: 'books' })).s, 401);
   const st = (await call('GET', '/api/stats')).j; assert.equal(st.members, 3); assert(!JSON.stringify(st).includes('@'));
   await call('POST', '/api/logout', {}, a.c); assert.equal((await call('GET', '/api/trades', null, a.c)).s, 401);
   app?.server.close();
