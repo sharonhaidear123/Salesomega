@@ -1,7 +1,14 @@
 {
 const $ = (s, r = document) => r.querySelector(s), app = $('#app'), R = RULES, C = R.countries, OPEN = Object.entries(C).filter(([k]) => R.open.includes(k)), HOME = OPEN.length === 1 ? OPEN[0][1].name : null, PLACE = R.testPins ? `${R.city} ${R.testPins.join(', ')}` : R.city || HOME;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt() + ';');
-const live = async (method, path, body) => { const r = await fetch('/api' + path, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body && JSON.stringify(body) }); const j = await r.json().catch(() => null); if (!j) throw new Error('Salesomega has reached its free limit for today or is briefly unavailable. Trading reopens by 5:30 am IST. Nothing you agreed is lost.'); if (!r.ok) throw new Error(j.error); return j; };
+// A reply that is not JSON did not come from our server. Say what actually happened, with a code the owner can look up.
+const outage = (status, raw) => {
+  const code = /error code: (\d{4})/i.exec(raw)?.[1] || /\b(1027|1101|1102)\b/.exec(raw)?.[1];
+  if (code === '1027') return 'Salesomega has reached its free limit for today. It reopens by 5:30 am IST. Nothing you agreed is lost.';
+  if ([200, 404, 405].includes(status) && !code) return `The pages are online but the Salesomega server is not running (code ${status}). The owner needs to check the deployment.`;
+  return `Salesomega is briefly unavailable (code ${code || status}). Try again in a few minutes.`;
+};
+const live = async (method, path, body) => { const r = await fetch('/api' + path, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body && JSON.stringify(body) }); const raw = await r.text(); let j = null; try { j = JSON.parse(raw); } catch { } if (!j) throw new Error(outage(r.status, raw)); if (!r.ok) throw new Error(j.error); return j; };
 const api = globalThis.PREVIEW ? PREVIEW.api : live;
 let me = null, state = { cat: '', q: '', sigma: '0.10', share: 0.05 };
 const toast = (m) => { const t = $('#toast'); t.textContent = m; clearTimeout(toast.t); toast.t = setTimeout(() => (t.textContent = ''), 6000); };

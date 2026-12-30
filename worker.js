@@ -13,4 +13,14 @@ export class Exchange extends DurableObject {
     return new Response(r.bytes || JSON.stringify(r.json), { status: r.status, headers: { 'X-Content-Type-Options': 'nosniff', ...(r.bytes ? {} : { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }), ...r.headers } });
   }
 }
-export default { fetch(req, env) { return new URL(req.url).pathname.startsWith('/api/') ? env.EXCHANGE.get(env.EXCHANGE.idFromName('main'), { locationHint: 'apac' }).fetch(req) : new Response('Not found', { status: 404 }); } };
+export default {
+  async fetch(req, env) {
+    if (!new URL(req.url).pathname.startsWith('/api/')) return new Response('Not found', { status: 404 });
+    try { return await env.EXCHANGE.get(env.EXCHANGE.idFromName('main'), { locationHint: 'apac' }).fetch(req); }
+    catch (e) { // details go to the Cloudflare log, never to visitors
+      console.error(e);
+      const full = /free tier|exceeded/i.test(String(e?.message));
+      return Response.json({ error: full ? 'Salesomega has reached its free limit for today. It reopens by 5:30 am IST. Nothing you agreed is lost.' : 'The Salesomega server could not start (code DO). The owner should check the Cloudflare log.' }, { status: 503, headers: { 'Cache-Control': 'no-store' } });
+    }
+  },
+};
