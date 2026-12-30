@@ -12,5 +12,5 @@ boot(globalThis.claude?.hot?.data);
 const js = (s) => '<script>' + s.replace(/<\/script/gi, '<\\/script') + '</script>';
 let html = r('public/index.html').replace('<link rel="stylesheet" href="style.css">', () => '<style>' + r('public/style.css') + '</style>')
   .replace(/<script src="config\.js">[\s\S]*<\/script>(?=<\/body>)/, () => [r('lib/rules.js'), r('lib/core.js'), r('lib/seed.js'), r('public/quantum.js'), adapter, r('public/app.js')].map(js).join('\n'))
-  .replace(/<a href="(how-it-works|privacy|terms)">[^<]*<\/a>/g, '').replace('<main', '<div style="background:#ffe3b8;color:#4a2c00;padding:8px 16px;text-align:center;font-size:14px">Preview with fictional members. Switch member at the top to play both sides. Nothing you do is saved.</div><main');
+  .replace(/<a href="(how-it-works|privacy|terms)">[^<]*<\/a>/g, '').replace('<main', '<div role="region" aria-label="Preview notice" style="background:#ffe3b8;color:#4a2c00;padding:8px 16px;text-align:center;font-size:14px">Preview with fictional members. Switch member at the top to play both sides. Nothing you do is saved.</div><main');
 fs.mkdirSync(out, { recursive: true }); fs.writeFileSync(path.join(out, 'index.html'), html); fs.copyFileSync(path.join(root, 'public/archivo.woff2'), path.join(out, 'archivo.woff2')); console.log('Built', out);

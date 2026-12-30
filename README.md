@@ -34,6 +34,19 @@ Ads appear on the market, Industries and How it works only. Sign-in, trades, mes
 3. The domain is the one unavoidable bill. Renewing for up to ten years fixes its price for that time.
 4. Never pay, advance or refund shipping. Section 3 of the terms says so.
 
+## How the parts connect
+
+| Part | Files | Job |
+|---|---|---|
+| Front end | `public/` | Pages in the browser. Sends requests to `/api/...` on the same address. |
+| Middleware | `worker.js`, `lib/api.js` | Sign-in, cross-site protection, rate limits, size limits, invite code. Passes valid requests on. |
+| Back end | `lib/core.js`, `lib/rules.js`, `lib/shipping.js` | Trade engine, legal rules, courier prices. |
+| Database | SQLite in the Cloudflare Durable Object | Members, items, trades, photos. |
+
+One deploy publishes and connects all four. Open `/api/health` to check: `middleware`, `backend` and `database` should all say `ok`.
+
+Photos are always under 300 KB (`photoMaxBytes` in `lib/rules.js`). The page shrinks them and the server refuses anything larger.
+
 ## How the requirements are enforced
 
 | Requirement | Where |

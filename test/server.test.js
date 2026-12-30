@@ -2,8 +2,9 @@ const test = require('node:test'), assert = require('node:assert'), { create } =
 const R = require('../lib/rules.js'), PIN = (R.city ? R.pins[0] : '682').padEnd(6, '001');
 if (!process.env.BASE_URL) process.env.INVITE_CODE = 'TEST-CODE-2026, CLASS-B-2026';
 const EXT = process.env.BASE_URL; // set to run the same checks against a running Cloudflare worker
-test('HTTP: join, sessions, CSRF, privacy, database two-party check', async () => {
+test('HTTP: join, sessions, CSRF, privacy, database two-party check', { timeout: 30000 }, async (tt) => {
   const app = EXT ? null : create(); if (app) await new Promise((r) => app.server.listen(0, r)); const base = EXT || 'http://127.0.0.1:' + app.server.address().port;
+  tt.after(() => { app?.server.close(); app?.server.closeAllConnections(); });
   const call = async (method, p, body, cookie, extra = {}) => { const r = await fetch(base + p, { method, headers: { 'Content-Type': 'application/json', ...(cookie ? { cookie } : {}), ...extra }, body: body && JSON.stringify(body) }); return { s: r.status, j: await r.json(), c: r.headers.get('set-cookie')?.split(';')[0] }; };
   const m = (n) => ({ name: n, email: n + '@example.com', password: 'long-enough-pass', country: 'IN', city: 'x city', postcode: PIN, street: '1 Test Road', adult: true, invite: 'test code 2026' });
   const a = await call('POST', '/api/join', m('Anu')), b = await call('POST', '/api/join', m('Bala')), c = await call('POST', '/api/join', m('Chand')); assert.equal(a.s, 200);
@@ -21,14 +22,18 @@ test('HTTP: join, sessions, CSRF, privacy, database two-party check', async () =
   const acks = t.law.findings.map((f) => f.id); assert.equal((await call('POST', `/api/trades/${t.id}/accept`, { acks }, a.c)).j.status, 'open'); assert.equal((await call('POST', `/api/trades/${t.id}/accept`, { acks }, b.c)).j.status, 'agreed');
   if (app) assert.throws(() => app.store.put('trade', { id: 'z', a: 'q', b: 'q' }), /CHECK/); if (app) assert.throws(() => app.store.put('trade', { id: 'z', a: 'q' }), /CHECK/);
   for (const f of ['/server.js', '/salesomega.db', '/lib/api.js', '/worker.js']) assert.equal((await fetch(base + f)).status, 404, f);
-  const jpg = 'data:image/jpeg;base64,' + Buffer.from('fake-jpeg-bytes').toString('base64'), ph = (await call('POST', '/api/items', { ...item, photo: jpg }, a.c)).j; assert.equal(ph.photo, true);
-  const got = await fetch(base + '/api/photo/' + ph.id); assert.equal(got.headers.get('content-type'), 'image/jpeg'); assert.equal(await got.text(), 'fake-jpeg-bytes');
+  const jpg = 'data:image/jpeg;base64,' + Buffer.from([255, 216, 255, 224, 1, 2, 3]).toString('base64'), ph = (await call('POST', '/api/items', { ...item, photo: jpg }, a.c)).j; assert.equal(ph.photo, true);
+  const got = await fetch(base + '/api/photo/' + ph.id); assert.equal(got.headers.get('content-type'), 'image/jpeg'); assert.equal((await got.arrayBuffer()).byteLength, 7);
+  const big = (n) => 'data:image/jpeg;base64,' + Buffer.concat([Buffer.from([255, 216, 255, 224]), Buffer.alloc(n - 4, 7)]).toString('base64');
+  for (const n of [300000, 300001]) assert.match((await call('POST', '/api/items', { ...item, photo: big(n) }, a.c)).j.error, /under 300 KB/); assert.equal((await call('POST', '/api/items', { ...item, photo: big(500000) }, a.c)).s, 413);
+  assert.equal((await call('POST', '/api/items', { ...item, photo: 'data:image/jpeg;base64,' + Buffer.from('<svg>not a photo</svg>').toString('base64') }, a.c)).s, 400);
+  const max = (await call('POST', '/api/items', { ...item, photo: big(299999) }, a.c)).j; assert.equal((await (await fetch(base + '/api/photo/' + max.id)).arrayBuffer()).byteLength, 299999); await call('POST', `/api/items/${max.id}/withdraw`, {}, a.c);
   await call('POST', `/api/items/${ph.id}/withdraw`, {}, a.c); assert.equal((await fetch(base + '/api/photo/' + ph.id)).status, 404);
   for (const p of ['/', '/app', '/how-it-works', '/privacy', '/terms']) { const r = await fetch(base + p); assert.equal(r.status, 200, p); assert.match(r.headers.get('content-security-policy'), /object-src 'none'/, p); }
   assert.equal((await call('POST', '/api/wants', { need: 'Books', details: '', category: 'books' })).s, 401);
+  assert.deepEqual((await call('GET', '/api/health')).j, { middleware: 'ok', backend: 'ok', database: 'ok', joining: 'open' });
   const st = (await call('GET', '/api/stats')).j; assert.equal(st.members, 3); assert(!JSON.stringify(st).includes('@'));
   await call('POST', '/api/logout', {}, a.c); assert.equal((await call('GET', '/api/trades', null, a.c)).s, 401);
-  app?.server.close();
 });
 test('ads: off by default; when on, only public pages allow third-party code', () => {
   assert.equal(site({})['/ads.txt'], undefined); assert(!site({})['/'].csp.includes('https:'));

@@ -12,7 +12,7 @@ function create({ db: file = ':memory:', secure = false, origin = null, trustPro
     }
     const r = await api.handle({ method: req.method, path, origin: h.origin, self: origin || `http${secure ? 's' : ''}://${h.host}`, type: h['content-type'], cookie: h.cookie, secure,
       ip: (trustProxy && String(h['x-forwarded-for'] || '').split(',').pop().trim()) || req.socket.remoteAddress,
-      text: async (max) => { let n = 0; const c = []; for await (const x of req) { if ((n += x.length) > max) return null; c.push(x); } return Buffer.concat(c).toString(); } });
+      text: async (max) => { let n = 0; const c = []; for await (const x of req) { n += x.length; if (n > 5e6) return null; if (n <= max) c.push(x); } if (n > max) return null; /* read to the end, so the sender gets an answer */ return Buffer.concat(c).toString(); } });
     res.writeHead(r.status, { 'X-Content-Type-Options': 'nosniff', ...(r.bytes ? {} : { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }), ...r.headers }); res.end(r.bytes || JSON.stringify(r.json));
   });
   return { server, ...api };
